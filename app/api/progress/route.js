@@ -74,7 +74,7 @@ export async function POST(request) {
     }
 
     if (completed) {
-      const fecha = dateFromDay(body.startDate || "2026-11-11", day);
+      const fecha = dateFromDay(body.startDate || "2026-12-05", day);
       const data = await airtableFetch(`/${PROGRESO_TABLE_ID}`, {
         method: "POST",
         body: JSON.stringify({

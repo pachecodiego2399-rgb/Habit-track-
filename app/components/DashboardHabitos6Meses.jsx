@@ -65,16 +65,18 @@ const GRADIENT_STOPS = [
 const DEFAULT_HABITS = [
   { id: "h1", name: "Levantarme 5am", area: "mental" },
   { id: "h2", name: "Tiempo con Dios", area: "espiritual" },
+  { id: "h10", name: "No porn", area: "espiritual" },
   { id: "h3", name: "Round 1", area: "fisica" },
   { id: "h5", name: "Train Neck", area: "estetica" },
   { id: "h6", name: "Negocio", area: "economica" },
   { id: "h4", name: "Round 2", area: "fisica" },
 ];
 
-// Reto actual: arranca el 11-nov-2026. El reto anterior (inicio 2026-08-07)
-// sigue guardado en Airtable, pero se filtra por fecha y ya no se muestra.
-const DEFAULT_START_DATE = "2026-11-11";
-const LEGACY_START_DATE = "2026-08-07";
+// Reto actual: arranca el 5-dic-2026. Los retos anteriores (inicio 2026-08-07
+// y 2026-11-11) siguen guardados en Airtable, pero se filtran por fecha y ya
+// no se muestran.
+const DEFAULT_START_DATE = "2026-12-05";
+const LEGACY_START_DATES = ["2026-08-07", "2026-11-11"];
 
 // ---------------------------------------------------------------------------
 // Helpers de fecha
@@ -195,10 +197,20 @@ export default function DashboardHabitos6Meses() {
           migratedHabits = migratedHabits.filter(
             (h) => h.id !== "h7" && h.id !== "h8" && h.id !== "h9"
           );
+          // h10 (No porn) es un hábito nuevo: si el navegador no lo tiene, se agrega
+          // justo después de "Tiempo con Dios".
+          if (!migratedHabits.some((h) => h.id === "h10")) {
+            const noPorn = { id: "h10", name: "No porn", area: "espiritual" };
+            const idx = migratedHabits.findIndex((h) => h.id === "h2");
+            migratedHabits =
+              idx === -1
+                ? [...migratedHabits, noPorn]
+                : [...migratedHabits.slice(0, idx + 1), noPorn, ...migratedHabits.slice(idx + 1)];
+          }
           setHabits(migratedHabits);
         }
-        // Navegadores con la fecha del reto anterior → pasan al reto nuevo.
-        if (parsed.startDate && parsed.startDate !== LEGACY_START_DATE) {
+        // Navegadores con la fecha de un reto anterior → pasan al reto nuevo.
+        if (parsed.startDate && !LEGACY_START_DATES.includes(parsed.startDate)) {
           setStartDate(parsed.startDate);
         }
       }
