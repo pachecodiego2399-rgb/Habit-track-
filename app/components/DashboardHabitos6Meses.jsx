@@ -65,7 +65,7 @@ const GRADIENT_STOPS = [
 const DEFAULT_HABITS = [
   { id: "h1", name: "Levantarme 5am", area: "mental" },
   { id: "h2", name: "Tiempo con Dios", area: "espiritual" },
-  { id: "h10", name: "No porn", area: "espiritual" },
+  { id: "h10", name: "no po#n", area: "espiritual" },
   { id: "h3", name: "Round 1", area: "fisica" },
   { id: "h5", name: "Train Neck", area: "estetica" },
   { id: "h6", name: "Negocio", area: "economica" },
@@ -197,10 +197,14 @@ export default function DashboardHabitos6Meses() {
           migratedHabits = migratedHabits.filter(
             (h) => h.id !== "h7" && h.id !== "h8" && h.id !== "h9"
           );
-          // h10 (No porn) es un hábito nuevo: si el navegador no lo tiene, se agrega
-          // justo después de "Tiempo con Dios".
+          // h10 ("no po#n") es un hábito nuevo: si el navegador no lo tiene, se agrega
+          // justo después de "Tiempo con Dios". Si quedó guardado con el nombre
+          // anterior ("No porn"), se renombra.
+          migratedHabits = migratedHabits.map((h) =>
+            h.id === "h10" && h.name === "No porn" ? { ...h, name: "no po#n" } : h
+          );
           if (!migratedHabits.some((h) => h.id === "h10")) {
-            const noPorn = { id: "h10", name: "No porn", area: "espiritual" };
+            const noPorn = { id: "h10", name: "no po#n", area: "espiritual" };
             const idx = migratedHabits.findIndex((h) => h.id === "h2");
             migratedHabits =
               idx === -1
