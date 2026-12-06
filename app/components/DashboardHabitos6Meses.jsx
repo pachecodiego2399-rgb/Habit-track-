@@ -69,7 +69,7 @@ const DEFAULT_HABITS = [
   { id: "h5", name: "Train Neck", area: "estetica" },
   { id: "h6", name: "Negocio", area: "economica" },
   { id: "h4", name: "Round 2", area: "fisica" },
-  { id: "h10", name: "no po#n", area: "espiritual" },
+  { id: "h10", name: "Santidad sexual", area: "espiritual" },
 ];
 
 // Reto actual: arranca el 5-dic-2026. Los retos anteriores (inicio 2026-08-07
@@ -197,18 +197,22 @@ export default function DashboardHabitos6Meses() {
           migratedHabits = migratedHabits.filter(
             (h) => h.id !== "h7" && h.id !== "h8" && h.id !== "h9"
           );
-          // h10 ("no po#n") es un hábito nuevo y va al final de la lista.
+          // h10 ("Santidad sexual") es un hábito nuevo y va al final de la lista.
           // - Si el navegador no lo tiene, se agrega al final.
-          // - Si quedó guardado con el nombre anterior ("No porn"), se renombra.
+          // - Si quedó guardado con un nombre anterior ("No porn" / "no po#n" /
+          //   "santidad sexual"), se renombra.
           // - Si quedó justo después de "Tiempo con Dios" (posición anterior), pasa al final.
           migratedHabits = migratedHabits.map((h) =>
-            h.id === "h10" && h.name === "No porn" ? { ...h, name: "no po#n" } : h
+            h.id === "h10" &&
+            (h.name === "No porn" || h.name === "no po#n" || h.name === "santidad sexual")
+              ? { ...h, name: "Santidad sexual" }
+              : h
           );
           const h10Idx = migratedHabits.findIndex((h) => h.id === "h10");
           if (h10Idx === -1) {
             migratedHabits = [
               ...migratedHabits,
-              { id: "h10", name: "no po#n", area: "espiritual" },
+              { id: "h10", name: "Santidad sexual", area: "espiritual" },
             ];
           } else if (h10Idx > 0 && migratedHabits[h10Idx - 1].id === "h2") {
             migratedHabits = [
