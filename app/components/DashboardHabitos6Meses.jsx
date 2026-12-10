@@ -41,6 +41,7 @@ const poppins = Poppins({
 });
 
 const STORAGE_KEY = "dashboard-habitos-6-meses:v1";
+const CLEANUP_LOCAL_HABITS_KEY = "dashboard-habitos-limpieza-habitos-locales:v1";
 const TOTAL_DAYS = 90;
 const MONTH_LEN = 30; // 3 bloques x 30 días = 90
 const MONTH_COUNT = TOTAL_DAYS / MONTH_LEN;
@@ -198,6 +199,15 @@ export default function DashboardHabitos6Meses() {
           migratedHabits = migratedHabits.filter(
             (h) => h.id !== "h7" && h.id !== "h8" && h.id !== "h9"
           );
+          // Limpieza única: los hábitos creados con "+ Hábito" (id "h_<número>_…")
+          // no tienen registro en Airtable, así que sus marcas no se guardaban.
+          // Se quitan una sola vez por navegador; los que se agreguen después
+          // no se tocan.
+          // La marca se escribe al guardar (efecto de abajo), no aquí, para que la
+          // carga sea idempotente aunque React ejecute este efecto dos veces.
+          if (!window.localStorage.getItem(CLEANUP_LOCAL_HABITS_KEY)) {
+            migratedHabits = migratedHabits.filter((h) => !/^h_\d+_/.test(h.id));
+          }
           // h10 ("Santidad sexual") es un hábito nuevo y va al final de la lista.
           // - Si el navegador no lo tiene, se agrega al final.
           // - Si quedó guardado con un nombre anterior ("No porn" / "no po#n" /
@@ -250,6 +260,8 @@ export default function DashboardHabitos6Meses() {
         STORAGE_KEY,
         JSON.stringify({ habits, startDate })
       );
+      // Ya se guardó la lista (limpia): a partir de aquí no se vuelve a limpiar.
+      window.localStorage.setItem(CLEANUP_LOCAL_HABITS_KEY, "1");
     } catch (err) {
       console.error("No se pudo guardar la configuración:", err);
     }
