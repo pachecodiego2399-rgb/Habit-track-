@@ -70,6 +70,7 @@ const DEFAULT_HABITS = [
   { id: "h6", name: "Negocio", area: "economica" },
   { id: "h4", name: "Round 2", area: "fisica" },
   { id: "h10", name: "Santidad sexual", area: "espiritual" },
+  { id: "h11", name: "Round 3", area: "fisica" },
 ];
 
 // Reto actual: arranca el 5-dic-2026. Los retos anteriores (inicio 2026-08-07
@@ -218,6 +219,13 @@ export default function DashboardHabitos6Meses() {
             migratedHabits = [
               ...migratedHabits.filter((h) => h.id !== "h10"),
               migratedHabits[h10Idx],
+            ];
+          }
+          // h11 (Round 3) es un hábito nuevo: si el navegador no lo tiene, va al final.
+          if (!migratedHabits.some((h) => h.id === "h11")) {
+            migratedHabits = [
+              ...migratedHabits,
+              { id: "h11", name: "Round 3", area: "fisica" },
             ];
           }
           setHabits(migratedHabits);
